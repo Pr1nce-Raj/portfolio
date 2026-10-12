@@ -25,13 +25,90 @@ body:not(.night-vision) {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cline x1='12' y1='0' x2='12' y2='6'/%3E%3Cline x1='12' y1='18' x2='12' y2='24'/%3E%3Cline x1='0' y1='12' x2='6' y2='12'/%3E%3Cline x1='18' y1='12' x2='24' y2='12'/%3E%3C/svg%3E") 12 12, crosshair;
 }
 
-body:not(.night-vision) a, 
-body:not(.night-vision) button, 
-body:not(.night-vision) input, 
-body:not(.night-vision) textarea, 
-body:not(.night-vision) [role="button"], 
-body:not(.night-vision) select {
+.night-vision {
+  cursor: crosshair !important;
+  /* Green phosphorus overlay */
+  filter: sepia(1) hue-rotate(70deg) saturate(5) contrast(1.2);
+}
+
+.thermal-vision {
+  cursor: crosshair !important;
+  /* Uses the SVG filter defined in index.html */
+  filter: url(#thermal-filter);
+}
+
+.matrix-vision {
+  cursor: crosshair !important;
+  /* Deep green with extreme contrast */
+  filter: sepia(1) hue-rotate(70deg) saturate(8) contrast(1.5) brightness(1.2);
+}
+.matrix-vision * {
+  /* Matrix enforces everything into monospace */
+  font-family: 'Fira Code', monospace !important;
+}
+
+body:not(.night-vision):not(.thermal-vision):not(.matrix-vision) a, 
+body:not(.night-vision):not(.thermal-vision):not(.matrix-vision) button, 
+body:not(.night-vision):not(.thermal-vision):not(.matrix-vision) input, 
+body:not(.night-vision):not(.thermal-vision):not(.matrix-vision) textarea, 
+body:not(.night-vision):not(.thermal-vision):not(.matrix-vision) [role="button"], 
+body:not(.night-vision):not(.thermal-vision):not(.matrix-vision) select {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='4' fill='%23f59e0b'/%3E%3C/svg%3E") 12 12, pointer !important;
+}
+
+/* Custom Tactical Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #09090b; /* zinc-950 */
+  border-left: 1px solid #27272a; /* zinc-800 */
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46; /* zinc-700 */
+  border-radius: 0;
+}
+html.is-scrolling::-webkit-scrollbar-thumb,
+html.is-scrolling ::-webkit-scrollbar-thumb,
+body.is-scrolling::-webkit-scrollbar-thumb,
+body.is-scrolling ::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:hover {
+  background: #f59e0b; /* amber-500 */
+}
+
+/* Cyberpunk Glitch Effect */
+.glitch-hover {
+  position: relative;
+  transition: all 0.2s ease;
+}
+.glitch-hover:hover {
+  color: #fff;
+  text-shadow: 
+    2px 0 #f59e0b, 
+    -2px 0 #0ea5e9;
+  /* 5 iterations of 0.3s = exactly 1.5 seconds, then stops */
+  animation: glitch-anim 0.3s cubic-bezier(.25, .46, .45, .94) 5 forwards;
+}
+.glitch-hover:active {
+  /* Restarts the glitch heavily on click */
+  animation: glitch-anim-click 0.2s cubic-bezier(.25, .46, .45, .94) infinite;
+}
+@keyframes glitch-anim {
+  0% { transform: translate(0) }
+  20% { transform: translate(-2px, 1px) }
+  40% { transform: translate(-2px, -1px) }
+  60% { transform: translate(2px, 1px) }
+  80% { transform: translate(2px, -1px) }
+  100% { transform: translate(0) }
+}
+@keyframes glitch-anim-click {
+  0% { transform: translate(0) }
+  20% { transform: translate(-3px, 2px) }
+  40% { transform: translate(-3px, -2px) }
+  60% { transform: translate(3px, 2px) }
+  80% { transform: translate(3px, -2px) }
+  100% { transform: translate(0) }
 }
 
 h1, h2, h3, h4, h5, h6, .oswald {

@@ -16,12 +16,15 @@ import { useEffect } from 'react';
 import { TerminalPopup } from './components/TerminalPopup';
 import { NightVisionOverlay } from './components/NightVisionOverlay';
 import { SpacetimeRipple } from './components/SpacetimeRipple';
+import { AmbientParticles } from './components/AmbientParticles';
+import { MatrixRain } from './components/MatrixRain';
 
 function App() {
   const [hasEntered, setHasEntered] = useState(false);
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
   const unlockAchievement = useGameStore(state => state.unlockAchievement);
   const theme = useGameStore(state => state.theme);
+  const activeView = useGameStore(state => state.activeView);
 
   useSecretCode(() => {
     setIsTerminalOpen(true);
@@ -45,29 +48,59 @@ function App() {
     }
   }, [hasEntered]);
 
-  // Sync theme with body class to fix global CSS cursor overrides
+  // Sync theme with body class to fix global CSS cursor overrides and global filters
   useEffect(() => {
+    // Clean up all themes first
+    document.body.classList.remove('night-vision', 'thermal-vision', 'matrix-vision');
+    
     if (theme === 'night_vision') {
       document.body.classList.add('night-vision');
-    } else {
-      document.body.classList.remove('night-vision');
+    } else if (theme === 'thermal') {
+      document.body.classList.add('thermal-vision');
+    } else if (theme === 'matrix') {
+      document.body.classList.add('matrix-vision');
     }
   }, [theme]);
 
+  // Track scrolling state for custom scrollbar
+  useEffect(() => {
+    let scrollTimeout: number;
+
+    const handleScroll = () => {
+      document.documentElement.classList.add('is-scrolling');
+      document.body.classList.add('is-scrolling');
+      clearTimeout(scrollTimeout);
+      scrollTimeout = window.setTimeout(() => {
+        document.documentElement.classList.remove('is-scrolling');
+        document.body.classList.remove('is-scrolling');
+      }, 400); // 400ms after scroll stops, revert to gray
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearTimeout(scrollTimeout);
+      document.documentElement.classList.remove('is-scrolling');
+      document.body.classList.remove('is-scrolling');
+    };
+  }, []);
+
   return (
-    <div className={`min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-100 ${theme === 'night_vision' ? 'cursor-crosshair' : ''}`}>
+    <div className="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-100">
       {!hasEntered && <EntryScreen onEnter={() => setHasEntered(true)} />}
       
       {hasEntered && (
         <>
+          {theme !== 'matrix' && <AmbientParticles />}
+          <MatrixRain />
           <Header />
-          <main className="flex-1 flex flex-col gap-24 py-12 px-4 max-w-7xl mx-auto w-full">
-            <Hero />
-            <Dossier />
-            <Loadout />
-            <Missions />
-            <OffDuty />
-            <Comms />
+          <main className="flex-1 flex flex-col gap-24 py-12 px-4 max-w-7xl mx-auto w-full relative z-10">
+            {activeView === 'hero' && <Hero />}
+            {activeView === 'profile' && <Dossier />}
+            {activeView === 'loadout' && <Loadout />}
+            {activeView === 'missions' && <Missions />}
+            {activeView === 'offduty' && <OffDuty />}
+            {activeView === 'comms' && <Comms />}
           </main>
           <Footer />
           <AchievementToast />

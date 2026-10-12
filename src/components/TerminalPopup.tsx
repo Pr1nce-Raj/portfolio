@@ -42,6 +42,16 @@ export const TerminalPopup: React.FC<TerminalPopupProps> = ({ isOpen, onClose })
       return;
     }
 
+    if (cleanCmd === 'sudo levelup') {
+      import('../store').then(({ useGameStore }) => {
+        useGameStore.getState().addXP(500);
+      });
+      newHistory.push('Bypassing security protocols... XP successfully injected.');
+      setHistory(newHistory);
+      setInput('');
+      return;
+    }
+
     // Try looking up cleanCmd first, fallback to original if exact match needed
     const response = terminalCommands[cleanCmd] || terminalCommands[cmd] || `bash: ${cmd}: command not found`;
     

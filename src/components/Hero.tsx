@@ -4,6 +4,8 @@ import { TypeAnimation } from 'react-type-animation';
 import { Crosshair, Shield, Zap, ChevronDown } from 'lucide-react';
 import { profileData } from '../data/profile';
 import { useSectionTracker } from '../hooks/useSectionTracker';
+import { WireframeCore } from './WireframeCore';
+import { useGameStore } from '../store';
 
 export const Hero: React.FC = () => {
   useSectionTracker(true, 'hero', 'first_landing');
@@ -12,6 +14,11 @@ export const Hero: React.FC = () => {
     <section id="hero" className="relative min-h-screen flex items-center justify-center bg-zinc-950 overflow-hidden pt-20">
       {/* Tactical Grid Background */}
       <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:4rem_4rem]" />
+
+      {/* Floating 3D Core - Hidden on mobile, visible on lg screens on the right side */}
+      <div className="absolute top-1/2 -translate-y-1/2 right-10 lg:right-32 w-96 h-96 opacity-60 hidden lg:block z-0 hover:scale-105 transition-transform duration-500">
+        <WireframeCore />
+      </div>
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="max-w-4xl mx-auto">
@@ -29,7 +36,7 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, x: -50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tighter uppercase"
+            className="text-6xl md:text-8xl font-black text-white mb-6 tracking-tighter uppercase glitch-hover cursor-default w-fit"
           >
             {profileData.name}
           </motion.h1>
@@ -85,19 +92,19 @@ export const Hero: React.FC = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="flex flex-col sm:flex-row gap-4"
           >
-            <a
-              href="#loadout"
+            <button
+              onClick={() => useGameStore.getState().setActiveView('loadout')}
               className="px-8 py-4 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold uppercase tracking-wider transition-colors rounded-none flex items-center justify-center gap-2 group"
             >
               View Loadout
               <Crosshair className="w-5 h-5 group-hover:rotate-90 transition-transform" />
-            </a>
-            <a
-              href="#comms"
+            </button>
+            <button
+              onClick={() => useGameStore.getState().setActiveView('comms')}
               className="px-8 py-4 border-2 border-zinc-700 text-white hover:border-amber-500 hover:text-amber-500 font-bold uppercase tracking-wider transition-colors rounded-none flex items-center justify-center gap-2"
             >
               Initiate Comms
-            </a>
+            </button>
           </motion.div>
         </div>
       </div>

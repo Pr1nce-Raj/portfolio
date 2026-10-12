@@ -7,10 +7,10 @@ import { useSectionTracker } from '../hooks/useSectionTracker';
 export const Dossier: React.FC = () => {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  useSectionTracker(isInView, 'about', 'dossier_unlocked');
+  useSectionTracker(isInView, 'about', 'profile_unlocked');
 
   return (
-    <section id="dossier" className="py-24 bg-zinc-950 border-t border-zinc-900" ref={ref}>
+    <section id="profile" className="py-24 bg-zinc-950 border-t border-zinc-900" ref={ref}>
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -20,7 +20,7 @@ export const Dossier: React.FC = () => {
         >
           <FileText className="w-8 h-8 text-amber-500" />
           <h2 className="text-4xl font-black text-white uppercase tracking-tight">
-            Service Record // <span className="text-zinc-600">Dossier</span>
+            Service Record // <span className="text-zinc-600">Profile</span>
           </h2>
         </motion.div>
 

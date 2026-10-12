@@ -5,14 +5,16 @@ import { getLevelFromXP } from './utils/xpCalculator';
 import { toast } from 'sonner';
 
 interface GameStoreState {
+  activeView: string;
   xp: number;
   level: number;
   achievements: string[];
   visitedSections: string[];
   terminalCommandsRun: number;
   soundEnabled: boolean;
-  theme: 'dark' | 'night_vision';
+  theme: 'dark' | 'night_vision' | 'thermal' | 'matrix';
   achievementPanelOpen: boolean;
+  setActiveView: (view: string) => void;
   addXP: (amount: number) => void;
   unlockAchievement: (id: string) => boolean;
   visitSection: (id: string) => void;
@@ -24,6 +26,7 @@ interface GameStoreState {
 }
 
 const initialState = {
+  activeView: 'hero',
   xp: 0,
   level: 1,
   achievements: [],
@@ -38,6 +41,11 @@ export const useGameStore = create<GameStoreState>()(
   persist(
     (set, get) => ({
       ...initialState,
+      setActiveView: (view: string) => {
+        set({ activeView: view });
+        // Scroll to top on view change
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
       addXP: (amount: number) => {
         set((state) => {
           const newXP = state.xp + amount;
@@ -84,7 +92,24 @@ export const useGameStore = create<GameStoreState>()(
       toggleSound: () => set((state) => ({ soundEnabled: !state.soundEnabled })),
       toggleTheme: () => {
         const state = get();
-        const newTheme = state.theme === 'dark' ? 'night_vision' : 'dark';
+        const level = state.level;
+        
+        let newTheme: 'dark' | 'night_vision' | 'thermal' | 'matrix' = 'dark';
+        
+        if (state.theme === 'dark') {
+          newTheme = 'night_vision';
+        } else if (state.theme === 'night_vision') {
+          newTheme = level >= 2 ? 'thermal' : 'dark';
+          if (level < 2) {
+            toast.error('ACCESS DENIED: Thermal Vision requires Level 2');
+          }
+        } else if (state.theme === 'thermal') {
+          newTheme = level >= 3 ? 'matrix' : 'dark';
+          if (level < 3) {
+            toast.error('ACCESS DENIED: Matrix Mode requires Level 3');
+          }
+        }
+        
         set({ theme: newTheme });
         
         // Trigger achievement if they switch to night vision

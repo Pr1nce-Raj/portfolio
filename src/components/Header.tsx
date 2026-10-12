@@ -7,13 +7,14 @@ import { useGameStore } from '../store';
 
 export const Header: React.FC = () => {
   const [isTrophyRoomOpen, setIsTrophyRoomOpen] = useState(false);
-  const { theme, toggleTheme } = useGameStore();
+  const { theme, toggleTheme, setActiveView, activeView } = useGameStore();
 
   const navLinks = [
-    { href: '#dossier', label: 'DOSSIER' },
-    { href: '#loadout', label: 'LOADOUT' },
-    { href: '#missions', label: 'MISSIONS' },
-    { href: '#comms', label: 'COMMS' }
+    { id: 'profile', label: 'PROFILE' },
+    { id: 'loadout', label: 'LOADOUT' },
+    { id: 'missions', label: 'MISSIONS' },
+    { id: 'offduty', label: 'OFF-DUTY' },
+    { id: 'comms', label: 'COMMS' }
   ];
 
   return (
@@ -21,23 +22,23 @@ export const Header: React.FC = () => {
       <header className="sticky top-0 z-40 bg-zinc-950/95 border-b border-zinc-800 backdrop-blur-none">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2 lg:gap-8 flex-shrink-0">
-            <a 
-              href="#hero" 
+            <button 
+              onClick={() => setActiveView('hero')}
               className="text-[13px] sm:text-xl font-bold oswald text-zinc-100 tracking-widest hover:text-amber-500 transition-colors whitespace-nowrap"
             >
               PRINCE_RAJ <span className="text-amber-500">//</span> PORTFOLIO
-            </a>
+            </button>
             
             <nav className="hidden md:flex gap-6 oswald text-sm tracking-wider font-bold">
               {navLinks.map(link => (
-                <a 
-                  key={link.href} 
-                  href={link.href} 
-                  className="relative text-zinc-400 hover:text-amber-500 transition-colors group"
+                <button 
+                  key={link.id} 
+                  onClick={() => setActiveView(link.id)}
+                  className={`relative hover:text-amber-500 transition-colors group glitch-hover ${activeView === link.id ? 'text-amber-500' : 'text-zinc-400'}`}
                 >
                   {link.label}
-                  <span className="absolute left-1/2 -bottom-1 h-0.5 bg-amber-500 w-0 group-hover:w-3/4 -translate-x-1/2 transition-all duration-300"></span>
-                </a>
+                  <span className={`absolute left-1/2 -bottom-1 h-0.5 bg-amber-500 -translate-x-1/2 transition-all duration-300 ${activeView === link.id ? 'w-3/4' : 'w-0 group-hover:w-3/4'}`}></span>
+                </button>
               ))}
             </nav>
           </div>
@@ -84,13 +85,17 @@ export const Header: React.FC = () => {
         <div className="md:hidden w-full border-t border-zinc-800 bg-zinc-950/95 px-2 py-2">
           <div className="flex gap-2">
             {navLinks.map(link => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="flex-1 py-1.5 px-0.5 bg-zinc-900 border border-zinc-800 hover:border-amber-500 hover:bg-amber-500/10 hover:text-amber-500 text-zinc-400 transition-colors clip-angled font-bold oswald text-[10px] tracking-wider text-center"
+              <button
+                key={link.id}
+                onClick={() => setActiveView(link.id)}
+                className={`flex-1 py-1.5 px-0.5 border transition-colors clip-angled font-bold oswald text-[10px] tracking-wider text-center ${
+                  activeView === link.id 
+                    ? 'bg-amber-500/10 border-amber-500 text-amber-500' 
+                    : 'bg-zinc-900 border-zinc-800 hover:border-amber-500 hover:bg-amber-500/10 hover:text-amber-500 text-zinc-400'
+                }`}
               >
                 {link.label}
-              </a>
+              </button>
             ))}
           </div>
         </div>
