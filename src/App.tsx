@@ -85,6 +85,11 @@ function App() {
     };
   }, []);
 
+  // Scroll to top when switching views in multi-page mode
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeView]);
+
   return (
     <div className="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-100">
       {!hasEntered && <EntryScreen onEnter={() => setHasEntered(true)} />}
